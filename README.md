@@ -7,3 +7,5 @@
 - 导出 CSV
 
 本仓库只包含看板运行文件，不包含 raw 接口原始数据和采集备份。
+
+在线地址：https://xunjiankeji-dot.github.io/bairuimei-ad-dashboard/
