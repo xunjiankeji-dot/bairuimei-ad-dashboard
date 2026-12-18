@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全品牌投放数据看板</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#1b2430;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+header{background:#162a47;color:#fff;padding:20px 28px 16px}.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+h1{margin:0 0 6px;font-size:24px}.sub{color:#c2d0e3;font-size:13px;line-height:1.7}.badges{display:flex;gap:8px;flex-wrap:wrap}.pill{border-radius:999px;padding:6px 11px;font-size:12px;background:#243e63;color:#dbe7f7}.pill.warn{background:#ffe1d6;color:#9f3215}
+main{max-width:1650px;margin:0 auto;padding:18px 28px 30px}
+.filters{background:#fff;border:1px solid #dfe7f1;border-radius:10px;padding:13px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;box-shadow:0 1px 2px rgba(20,40,70,.03)}
+.filter{position:relative}.filter-btn{height:34px;border:1px solid #cfd9e6;background:#fff;border-radius:7px;padding:0 11px;font-size:13px;color:#26364a;cursor:pointer;display:flex;align-items:center;gap:7px}.filter-btn:hover{background:#f5f9ff}.filter-btn.active{border-color:#6b8df1;box-shadow:0 0 0 2px rgba(107,141,241,.12)}.filter-btn .cnt{font-size:11px;color:#75859a;background:#eef3fa;border-radius:999px;padding:2px 6px}.filter-btn .cnt.on{background:#e4ecff;color:#355fc5}
+.panel{position:absolute;top:39px;left:0;z-index:20;background:#fff;border:1px solid #dce5f0;border-radius:9px;box-shadow:0 8px 24px rgba(22,42,71,.14);min-width:210px;max-height:330px;display:none;overflow:hidden}.panel.show{display:block}.panel-top{padding:9px;border-bottom:1px solid #eef2f7;display:flex;gap:6px}.panel-top input{flex:1;min-width:0;height:30px;border:1px solid #d8e1ec;border-radius:6px;padding:0 8px;font-size:12px}.mini{border:0;background:#f3f7fc;border-radius:6px;font-size:11px;color:#3d5b80;padding:5px 7px;cursor:pointer}.mini:hover{background:#e8f0fb}
+.opts{max-height:250px;overflow:auto;padding:5px}.opt{display:flex;align-items:center;gap:8px;padding:6px 7px;border-radius:5px;font-size:12px;cursor:pointer;color:#26364a}.opt:hover{background:#f5f9ff}.opt input{width:14px;height:14px;accent-color:#4f74d9}.opt .tag{font-size:10px;color:#8592a5;margin-left:auto}
+select,input[type=date]{height:34px;border:1px solid #cfd9e6;border-radius:7px;padding:0 9px;background:#fff;color:#1b2430;font-size:13px}
+.custom{display:none;gap:6px;align-items:center}.custom.show{display:flex}.custom span{font-size:12px;color:#7b899d}.sep{width:1px;height:24px;background:#e6edf6}.clear{height:34px;border:0;background:#f1f5fa;border-radius:7px;padding:0 10px;color:#4f6178;cursor:pointer;font-size:12px}.clear:hover{background:#e7eff9}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}.kpi{background:#fff;border:1px solid #dfe7f1;border-radius:10px;padding:14px 16px}.kpi .label{font-size:12px;color:#6a7b90;margin-bottom:7px}.kpi .value{font-size:23px;font-weight:700}.kpi .meta{font-size:11px;color:#8996a8;margin-top:6px}
+.section{background:#fff;border:1px solid #dfe7f1;border-radius:10px;overflow:hidden;margin-bottom:14px}.section-head{padding:13px 16px;border-bottom:1px solid #e8eef6;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.section-head h2{margin:0;font-size:16px}.hint{font-size:12px;color:#7c8aa0}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:1280px}th,td{padding:11px 12px;text-align:right;border-bottom:1px solid #eef2f7;white-space:nowrap;font-size:13px}th{background:#f7f9fc;color:#52657c;font-size:12px;font-weight:600;position:sticky;top:0}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1}th:first-child{background:#f7f9fc;z-index:2}tbody tr:hover td{background:#f7fbff}.brand{font-weight:650}.subbrand{display:block;color:#8b98aa;font-size:11px;font-weight:400;margin-top:3px}.num{font-variant-numeric:tabular-nums}.status{display:inline-block;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:650}.status.actual{background:#d9f4e6;color:#176741}.status.estimate{background:#fff1d6;color:#8a5a00}
+.age{display:flex;height:9px;width:195px;border-radius:4px;overflow:hidden;background:#edf1f6}.age span{height:100%}.top2{font-size:12px;line-height:1.55;text-align:left;white-space:normal;min-width:170px}.top2 b{font-weight:650}.legend{display:flex;gap:14px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid #eef2f7;background:#fbfcfe;font-size:12px;color:#66758b}.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}.notes{padding:14px 16px;color:#66758b;font-size:12px;line-height:1.9}.notes b{color:#36485f}.empty{padding:32px;text-align:center;color:#7c8aa0}.foot{font-size:11px;color:#8996a8;text-align:center;margin-top:8px}
+@media(max-width:950px){main{padding:14px}.kpis{grid-template-columns:repeat(2,1fr)}header{padding:16px 14px}.age{width:150px}}
+.detail-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:11px 16px;border-bottom:1px solid #e8eef6;background:#fbfcfe}
+.detail-toolbar select{height:32px;border:1px solid #cfd9e6;border-radius:6px;padding:0 8px;background:#fff;font-size:12px}
+.detail-toolbar input{height:32px;border:1px solid #cfd9e6;border-radius:6px;padding:0 9px;font-size:12px}
+.detail-table{min-width:1900px;table-layout:auto}.detail-table th,.detail-table td{white-space:normal;vertical-align:top}.detail-table th:nth-child(1),.detail-table td:nth-child(1){white-space:nowrap}.detail-table td.title{text-align:left;min-width:280px;max-width:430px;line-height:1.45}.detail-table td.tags{text-align:left;min-width:120px;max-width:220px;line-height:1.45}.detail-table .id{font-size:11px;color:#7b899d;white-space:nowrap}.title-link{color:#2f5fc4;text-decoration:none}.title-link:hover{text-decoration:underline}.pager{padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:flex-end;border-top:1px solid #eef2f7;background:#fbfcfe}.pager button{height:30px;border:1px solid #cfd9e6;border-radius:6px;background:#fff;padding:0 12px;cursor:pointer}.pager button:disabled{opacity:.4;cursor:default}.detail-table tr:last-child td{border-bottom:0}
+</style><style> .view-nav{max-width:1650px;margin:12px auto 0;padding:0 28px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.view-tab{border:1px solid #cfd9e6;background:#fff;color:#304969;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:650;cursor:pointer}
+.view-tab:hover{background:#eef4fb}.view-tab.active{background:#162a47;color:#fff;border-color:#162a47}
+.view-pane[hidden]{display:none!important}
+.est-banner{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap;background:#162a47;color:#fff;border-radius:12px;padding:17px 20px;margin-bottom:14px}
+.est-banner h2{margin:3px 0 5px;font-size:21px}.est-banner p{margin:0;color:#c6d4e5;font-size:12px;line-height:1.7}
+.est-kicker{font-size:10px;letter-spacing:.12em;color:#8fb0d4;font-weight:700}
+.est-banner-side{max-width:540px;border-left:1px solid rgba(255,255,255,.18);padding-left:18px}
+.est-tag{display:inline-block;background:#ffe1d6;color:#9f3215;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700;margin-bottom:7px}
+.est-ext-error{color:#d7e2f0!important;font-size:11px!important}
+.est-search{width:270px;height:34px;border:1px solid #cfd9e6;border-radius:7px;padding:0 10px;font-size:13px;background:#fff;color:#1b2430}
+.est-search:focus{outline:none;border-color:#6b8df1;box-shadow:0 0 0 2px rgba(107,141,241,.12)}
+.est-selected td{background:#eef4ff!important}.est-selected td:first-child{background:#eef4ff!important}
+.est-pager-hint{font-size:11px;color:#8996a8;margin-right:auto}
+.est-detail-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px 16px 4px}
+.est-dk{border:1px solid #e4ebf4;border-radius:8px;padding:12px 13px;background:#fbfcfe}
+.est-dk span{display:block;font-size:11px;color:#7b8ba0}.est-dk b{display:block;font-size:21px;margin:5px 0 2px;color:#1b2430}.est-dk small{font-size:10px;color:#95a2b3}
+.est-detail-chart{padding:14px 16px 18px}.est-detail-chart h3{margin:0 0 2px;font-size:14px}.est-detail-chart .hint{font-size:10px;color:#95a2b3}
+.est-chart-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.est-month-bars{display:flex;align-items:flex-end;gap:4px;height:160px;margin-top:14px;padding:0 4px;border-bottom:1px solid #dfe7f1}
+.est-month-group{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%;min-width:0}
+.est-month-group span{display:block;width:40%;max-width:10px;min-height:1px;border-radius:2px 2px 0 0;background:#6b8df1}
+.est-month-group span:nth-child(2){background:#45a9d6}.est-month-group.out{opacity:.28}
+.est-month-labels{display:flex;gap:4px;padding:7px 4px 0;color:#8796aa;font-size:10px}
+.est-month-labels span{flex:1;text-align:center;min-width:0;white-space:nowrap}
+.est-legend{display:flex;gap:14px;margin-top:10px;font-size:11px;color:#6e7e93}
+.est-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.est-dot.spend{background:#6b8df1}.est-dot.coupon{background:#45a9d6}
+.est-api-note{font-size:11px;color:#8b98aa;padding:10px 16px 14px;line-height:1.7}
+.pager{flex-wrap:wrap}.pager button{white-space:nowrap;flex:0 0 auto}
+.kpis.kpi-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.brand-table{min-width:2050px}
+.ins-brand-row input{height:32px;border:1px solid #cfd9e6;border-radius:7px;background:#fff;padding:0 8px;font-size:12px;color:#1d2a3a;width:220px}
+.ins-mat-table{min-width:2000px}
+.ins-mat-table th:nth-child(2),.ins-mat-table td:nth-child(2),.ins-mat-table th:nth-child(3),.ins-mat-table td:nth-child(3),.ins-mat-table th:nth-child(4),.ins-mat-table td:nth-child(4),.ins-mat-table th:nth-child(5),.ins-mat-table td:nth-child(5){text-align:left}
+.mat-id{font-size:11px;color:#7b899d;white-space:nowrap}
+.mat-title{text-align:left;min-width:260px;max-width:420px;white-space:normal;line-height:1.45}
+.mat-tags{font-size:11px;line-height:1.55;text-align:left;white-space:normal;min-width:160px}
+.mat-tags span{display:block}
+
+.brand-table th,.brand-table td{vertical-align:middle}
+.brand-table th:nth-child(n+11),.brand-table td:nth-child(n+11){text-align:left}
+.detail-table th:nth-child(1),.detail-table th:nth-child(2),.detail-table th:nth-child(3),.detail-table th:nth-child(4),
+.detail-table td:nth-child(1),.detail-table td:nth-child(2),.detail-table td:nth-child(3),.detail-table td:nth-child(4){text-align:left}
+.detail-table th:nth-child(n+9),.detail-table td:nth-child(n+9){text-align:left}
+
+.profile-top2{font-size:12px;line-height:1.55;text-align:left;white-space:normal;min-width:130px}
+.pager select{height:30px;border:1px solid #cfd9e6;border-radius:6px;background:#fff;font-size:12px;padding:0 5px}
+.ins-dim-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px}
+.ins-dim-btn,.ins-sub-btn{border:1px solid #d7e1ee;background:#fff;color:#42536a;border-radius:8px;padding:7px 12px;font-size:12px;cursor:pointer}
+.ins-dim-btn.active,.ins-sub-btn.active{background:#162a47;border-color:#162a47;color:#fff}
+.ins-subtabs{display:flex;flex-wrap:wrap;gap:7px;padding:10px 16px 0}
+.ins-subtabs[hidden]{display:none}
+.ins-brand-row[hidden]{display:none}
+.ins-brand-row{display:flex;align-items:center;gap:8px;padding:10px 16px 0}
+.ins-brand-row select{min-width:260px;max-width:100%;height:32px;border:1px solid #cfd9e6;border-radius:7px;background:#fff;padding:0 8px;font-size:12px;color:#1d2a3a}
+.ins-brand-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px 16px 0}
+.ins-brand-kpis .kpi{background:#fbfcfe;border:1px solid #e4ebf4;border-radius:8px;padding:10px 12px}
+.ins-brand-panel .est-month-bars{height:135px;margin:12px 16px 0;padding:0}
+.ins-brand-panel .est-month-labels{padding:7px 16px 0}
+.ins-brand-panel .est-legend{padding:0 16px 14px}
+.ins-brand-panel .section-head{padding-bottom:0}
+.ins-brand-panel .ins-brand-row select{width:320px}
+@media(max-width:720px){.ins-brand-kpis{grid-template-columns:repeat(2,1fr)}.ins-brand-row select,.ins-brand-row input{width:100%;min-width:0}.ins-brand-row{flex-wrap:wrap}}
+@media(max-width:950px){.kpis.kpi-three{grid-template-columns:repeat(2,1fr)}}
+.insight-banner{background:#162a47;color:#fff;border-radius:12px;padding:17px 20px;margin-bottom:14px}
+.insight-banner h2{margin:3px 0 5px;font-size:21px}.insight-banner p{margin:0;color:#c6d4e5;font-size:12px;line-height:1.7}
+.insight-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-bottom:14px}
+.insight-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.insight-grid .section,.insight-two .section{margin-bottom:0}
+.insight-grid .est-month-bars{height:155px}
+.ins-signals{display:flex;flex-direction:column;gap:11px;padding:14px 16px 16px}
+.ins-sig{border:1px solid #e4ebf4;border-radius:8px;padding:12px 13px;background:#fbfcfe}
+.ins-sig span{display:block;font-size:11px;color:#7b8ba0}.ins-sig b{display:block;font-size:20px;margin:4px 0 2px;color:#1b2430}.ins-sig small{font-size:10px;color:#95a2b3}
+.ins-table{min-width:0!important;width:100%}.ins-table th,.ins-table td{padding:9px 10px}
+.ins-table th:first-child,.ins-table td:first-child{position:static;text-align:left;white-space:normal}
+.ins-table th:nth-child(n+2),.ins-table td:nth-child(n+2){text-align:right}
+.insight-two .table-wrap{overflow-x:auto}
+@media(max-width:950px){.insight-grid,.insight-two{grid-template-columns:1fr}}
+@media(max-width:950px){.view-nav{padding:0 14px}.est-banner{padding:14px;align-items:flex-start}.est-banner-side{border-left:0;padding-left:0;max-width:none}.est-banner h2{font-size:18px}.est-search{width:100%}.est-detail-kpis{grid-template-columns:repeat(2,1fr)}.est-month-bars{height:130px}.est-pager-hint{display:none}} </style></head><body>
+<header><div class="top"><div><h1 id="pageTitle">全品牌投放数据看板</h1><div class="sub" id="pageSub">全量品牌 · 逐日消耗与成交 · 时间周期 / 品牌 / 人群标签筛选 · 每日 14:00 更新</div></div><div class="badges" id="topBadges"></div></div></header>
+<nav class="view-nav" id="viewNav" aria-label="看板视图">
+ <button type="button" class="view-tab active" data-view="t3">投放数据（全量）</button>
+ <button type="button" class="view-tab" data-view="estimate">行业洞察</button>
+</nav>
+<main>
+<div id="t3View" class="view-pane">
+<div class="filters">
+ <label class="hint">时间周期</label><select id="periodSel"><option value="latest">最新日</option><option value="7d">近7日</option><option value="15d">近15日</option><option value="30d">近30日</option><option value="custom">自定义时间</option></select>
+ <div class="custom" id="customBox"><span>从</span><input type="date" id="startDate"><span>至</span><input type="date" id="endDate"></div>
+ <div class="sep"></div>
+ <div class="filter"><button class="filter-btn" data-filter="brand">品牌 <span class="cnt" id="brandCnt"></span></button><div class="panel" id="brandPanel"><div class="panel-top"><input id="brandSearch" placeholder="搜索品牌"><button class="mini" data-all="brands">全选</button><button class="mini" data-none="brands">清空</button></div><div class="opts" id="brandOpts"></div></div></div>
+ <div class="filter"><button class="filter-btn" data-filter="age">年龄 <span class="cnt" id="ageCnt"></span></button><div class="panel" id="agePanel"><div class="panel-top"><button class="mini" data-all="age">全选</button><button class="mini" data-none="age">清空</button></div><div class="opts" id="ageOpts"></div></div></div>
+ <div class="filter"><button class="filter-btn" data-filter="gender">性别 <span class="cnt" id="genderCnt"></span></button><div class="panel" id="genderPanel"><div class="panel-top"><button class="mini" data-all="gender">全选</button><button class="mini" data-none="gender">清空</button></div><div class="opts" id="genderOpts"></div></div></div>
+ <div class="filter"><button class="filter-btn" data-filter="industry">行业特色人群 <span class="cnt" id="industryCnt"></span></button><div class="panel" id="industryPanel"><div class="panel-top"><button class="mini" data-all="industry">全选</button><button class="mini" data-none="industry">清空</button></div><div class="opts" id="industryOpts"></div></div></div>
+ <div class="filter"><button class="filter-btn" data-filter="eight">八大人群 <span class="cnt" id="eightCnt"></span></button><div class="panel" id="eightPanel"><div class="panel-top"><button class="mini" data-all="eight">全选</button><button class="mini" data-none="eight">清空</button></div><div class="opts" id="eightOpts"></div></div></div>
+ <button class="clear" id="clearCrowd">清空人群</button>
+</div>
+<div class="kpis kpi-three" id="kpis"></div>
+<div class="section"><div class="section-head"><h2>品牌总览</h2><span class="hint" id="periodLabel"></span></div><div class="table-wrap"><table class="brand-table"><thead><tr><th>品牌</th><th>投放消耗</th><th>含券成交</th><th>含券ROI</th><th>曝光量</th><th>CTR</th><th>CVR</th><th>PVR</th><th>3S完播率</th><th>完播率</th><th>年龄画像</th><th>TOP2八大人群画像</th><th>美妆心智人群画像</th></tr></thead><tbody id="tbody"></tbody></table></div><div class="pager"><span class="hint">每页</span><select id="brandPageSize"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option><option value="100">100</option></select><button id="brandPrev">上一页</button><span class="hint" id="brandPageInfo"></span><button id="brandNext">下一页</button></div></div>
+<div class="section">
+ <div class="section-head"><h2>素材明细</h2><span class="hint" id="detailInfo"></span></div>
+ <div class="detail-toolbar"><span class="hint">每页</span><select id="pageSize"><option value="10" selected>10条</option><option value="20">20条</option><option value="50">50条</option><option value="100">100条</option></select><input id="detailSearch" type="text" placeholder="搜索标题/素材ID" style="width:260px"><button class="mini" id="exportDetail" title="导出当前筛选全部素材（不只是本页）">导出 CSV</button><span class="hint" id="detailTotal"></span></div>
+ <div class="table-wrap"><table class="detail-table"><thead><tr><th>日期</th><th>品牌</th><th>素材ID</th><th>视频标题</th><th>投放消耗</th><th>含券成交</th><th>含券ROI</th><th>曝光量</th><th>年龄</th><th>性别</th><th>行业特色人群</th><th>八大人群</th></tr></thead><tbody id="detailBody"></tbody></table></div>
+ <div class="pager"><button id="prevPage">上一页</button><span class="hint" id="pageInfo"></span><button id="nextPage">下一页</button></div>
+</div>
+</div>
+<div id="industryView" class="view-pane" hidden>
+ <div class="insight-banner">
+  <div><div class="est-kicker">INDUSTRY INSIGHTS · DIMENSION &amp; BRAND TREND</div><h2>行业洞察</h2><p>分品 / 内容类型 / 分品牌 / 分人群 · 自定义周期 · 维度趋势</p></div>
+ </div>
+ <div class="filters">
+  <label class="hint">自定义周期</label>
+  <input type="date" id="insStart">
+  <span class="hint">至</span>
+  <input type="date" id="insEnd">
+  <button class="mini" id="insApply">应用</button>
+  <div class="sep"></div>
+  <button class="mini ins-quick" data-range="d30">近30天</button>
+  <button class="mini ins-quick" data-range="y2026">2026年</button>
+  <button class="mini ins-quick" data-range="y2025">2025年</button>
+  <button class="mini ins-quick" data-range="all">全周期</button>
+  <span class="hint" id="insRangeLabel"></span>
+ </div>
+ <div class="ins-dim-tabs" id="insDimTabs">
+  <button type="button" class="ins-dim-btn active" data-dim="cat">分品（三级类目）</button>
+  <button type="button" class="ins-dim-btn" data-dim="type">内容类型</button>
+  <button type="button" class="ins-dim-btn" data-dim="brand">分品牌</button>
+  <button type="button" class="ins-dim-btn" data-dim="persona">分人群</button>
+ </div>
+ <div class="section ins-brand-panel">
+  <div class="section-head"><h2 id="insTrendTitle">分品趋势</h2><span class="hint" id="insBrandNote"></span></div>
+  <div class="ins-subtabs" id="insPersonaTabs" hidden>
+   <button type="button" class="ins-sub-btn active" data-persona="age">年龄</button>
+   <button type="button" class="ins-sub-btn" data-persona="gender">性别</button>
+   <button type="button" class="ins-sub-btn" data-persona="eight">八大人群</button>
+   <button type="button" class="ins-sub-btn" data-persona="industry">美妆心智</button>
+  </div>
+  <div class="ins-brand-row" id="insBrandRow"><label class="hint">品牌</label><select id="insBrand"></select><input id="insBrandSearch" list="insBrandList" placeholder="搜索品牌名称"><datalist id="insBrandList"></datalist></div>
+  <div class="ins-brand-row" id="insItemRow" hidden><label class="hint" id="insItemLabel">品类</label><select id="insItem"></select><input id="insItemSearch" list="insItemList" placeholder="搜索品类"><datalist id="insItemList"></datalist></div>
+  <div class="ins-brand-kpis" id="insBrandKpis"></div>
+  <div class="est-month-bars" id="insBrandBars"></div>
+  <div class="est-month-labels" id="insBrandLabels"></div>
+  <div class="est-legend"><span><i class="est-dot spend"></i>投放消耗</span><span><i class="est-dot coupon"></i>含券成交</span></div>
+ </div>
+ <div class="section">
+  <div class="section-head"><h2 id="insDimTitle">分品（三级类目）</h2><span class="hint" id="insDimNote"></span></div>
+  <div class="table-wrap"><table class="ins-table" id="insDimTable"><thead id="insDimHead"></thead><tbody id="insDimBody"></tbody></table></div>
+ </div>
+ <div class="section">
+  <div class="section-head"><h2>TOP50素材明细</h2><span class="hint" id="insMatNote"></span></div>
+  <div class="detail-toolbar">
+   <input id="insMatTypeSearch" list="insMatTypeList" placeholder="搜索内容类型" style="width:170px">
+   <input id="insMatAgeSearch" list="insMatAgeList" placeholder="搜索年龄段" style="width:145px">
+   <input id="insMatEightSearch" list="insMatEightList" placeholder="搜索八大人群" style="width:155px">
+   <input id="insMatIndustrySearch" list="insMatIndustryList" placeholder="搜索美妆心智人群" style="width:190px">
+   <button class="mini" id="insMatClear">清空筛选</button>
+   <span class="hint" id="insMatInfo"></span>
+   <datalist id="insMatTypeList"></datalist><datalist id="insMatAgeList"></datalist><datalist id="insMatEightList"></datalist><datalist id="insMatIndustryList"></datalist>
+  </div>
+  <div class="table-wrap"><table class="ins-table ins-mat-table" id="insMatTable">
+   <thead><tr><th>排名</th><th>素材ID</th><th>视频标题</th><th>内容类型</th><th>人群标签</th><th>曝光量</th><th>估算消耗</th><th>含券成交</th><th>ROI</th><th>CTR</th><th>CVR</th><th>PVR</th><th>3S完播率</th><th>完播率</th></tr></thead>
+   <tbody id="insMatBody"></tbody>
+  </table></div>
+  <div class="pager"><span class="hint">每页</span><select id="insMatPageSize"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option><option value="100">100</option></select><button id="insMatPrev">上一页</button><span class="hint" id="insMatPageInfo"></span><button id="insMatNext">下一页</button></div>
+ </div>
+ <div class="foot">分品和内容类型为基于素材标题关键词的探索归类，不是官方三级类目/内容标签；未明确到三级类目的归入父类或“其他”。金额为 PRAMY 单品牌模型估算，按素材曝光占比分摊到维度。研究估算，不构成财务结算依据。</div>
+</div>
+</main>
+<script src="data.js"></script>
+<script src="industry_estimates.js"></script>
+<script src="industry_profiles.js"></script>
+<script>
+const D=window.DASH_DATA,BANDS=D.tags.age,COLORS=['#6b8df1','#45a9d6','#58b58a','#e0a33a','#b47bc7'];
+const IND=window.INDUSTRY_ESTIMATES||null;
+const CORE_IDS=new Set(D.brands.map(b=>String(b.brand_id)));
+if(IND){for(const [id,name] of IND.brands){const sid=String(id);if(CORE_IDS.has(sid))continue;D.brands.push({slug:'ind:'+sid,brand_id:sid,name,status:'estimate',status_label:'模型估算',full_only:true});}}
+const IND_DATE_INDEX=new Map((IND?IND.dates:[]).map((d,i)=>[d,i]));
+const IND_BY_DATE=new Map();
+if(IND)for(const r of IND.rows){let a=IND_BY_DATE.get(r[1]);if(!a){a=[];IND_BY_DATE.set(r[1],a);}a.push(r);}
+let lastFullKey='',lastFullMap=new Map();
+function fullByDate(dates){
+ if(!IND)return new Map();
+ const key=dates.join('|');if(key===lastFullKey)return lastFullMap;
+ const out=new Map();
+ for(const d of dates){const arr=IND_BY_DATE.get(IND_DATE_INDEX.get(d));if(!arr)continue;for(const r of arr){const id=String(IND.brands[r[0]][0]);let a=out.get(id);if(!a){a={n:0,e:0,s:0,g:0};out.set(id,a);}a.n+=r[2];a.e+=r[3];a.s+=r[4];a.g+=r[5];}}
+ lastFullKey=key;lastFullMap=out;return out;
+}
+const PROF=window.INDUSTRY_PROFILES||null;
+const PROF_DATE_INDEX=new Map((PROF?PROF.dates:[]).map((d,i)=>[d,i]));
+const PROF_BY_DATE=new Map();
+if(PROF)for(const r of PROF.rows){let a=PROF_BY_DATE.get(r[1]);if(!a){a=[];PROF_BY_DATE.set(r[1],a);}a.push(r);}
+let lastProfileKey='',lastProfileMap=new Map();
+function profileByDate(dates){
+ if(!PROF)return new Map();
+ const key=dates.join('|');if(key===lastProfileKey)return lastProfileMap;
+ const out=new Map();
+ for(const d of dates){const arr=PROF_BY_DATE.get(d);if(!arr)continue;for(const r of arr){const id=String(r[0]);let a=out.get(id);if(!a){a={exp:0,ctr:0,cvr:0,pvr:0,play3:0,playOver:0,age:new Array(5).fill(0),eight:new Array(8).fill(0),industry:new Array(6).fill(0)};out.set(id,a);}a.exp+=r[2];a.ctr+=r[3];a.cvr+=r[4];a.pvr+=r[5];a.play3+=r[6];a.playOver+=r[7];for(let i=0;i<5;i++)a.age[i]+=r[8+i];for(let i=0;i<8;i++)a.eight[i]+=r[13+i];for(let i=0;i<6;i++)a.industry[i]+=r[21+i];}}
+ lastProfileKey=key;lastProfileMap=out;return out;
+}
+function topPairs(sums,labels){
+ const total=sums?sums.reduce((x,y)=>x+y,0):0;if(!total)return null;
+ return labels.map((a,i)=>({a,v:sums[i]})).sort((x,y)=>y.v-x.v).slice(0,2).map(x=>({a:x.a,pct:x.v/total*100}));
+}
+const AGE_MASK={},G_MASK={},I_MASK={},E_MASK={};BANDS.forEach((x,i)=>AGE_MASK[x]=i);D.tags.gender.forEach((x,i)=>G_MASK[x]=i);D.tags.industry.forEach((x,i)=>I_MASK[x]=i);D.tags.eight.forEach((x,i)=>E_MASK[x]=i);
+const brandBySlug=Object.fromEntries(D.brands.map(b=>[b.slug,b]));const allBrandSlugs=D.brands.map(b=>b.slug);
+const state={period:'latest',start:D.dates[0],end:D.latest,brands:new Set(allBrandSlugs),age:new Set(),gender:new Set(),industry:new Set(),eight:new Set()};
+const fmtWan=v=>v==null?'—':(v/10000).toLocaleString('zh-CN',{maximumFractionDigits:1})+'万';const fmtNum=v=>v==null?'—':Number(v).toLocaleString('zh-CN');const fmtExp=v=>v==null?'—':(v>=1e8?(v/1e8).toFixed(2)+'亿':Math.round(v/1e4).toLocaleString('zh-CN')+'万');const fmtRoi=v=>v==null?'—':Number(v).toFixed(2);const fmtPct=v=>v==null?'—':(Number(v)*100).toFixed(2)+'%';
+function maskOf(set,map){let m=0;for(const x of set)m|=1<<map[x];return m;}
+function dateList(){const ds=D.dates;if(state.period==='latest')return [D.latest];if(state.period==='custom')return ds.filter(d=>d>=state.start&&d<=state.end);const n={ '7d':7,'15d':15,'30d':30}[state.period]||30;return ds.slice(-n);}
+function popcount(x){let n=0;while(x){x&=x-1;n++;}return n;}
+function renderOptions(){
+ document.getElementById('brandOpts').innerHTML=D.brands.map(b=>`<label class="opt"><input type="checkbox" data-set="brands" value="${b.slug}" ${state.brands.has(b.slug)?'checked':''}><span>${b.name}</span></label>`).join('');
+ for(const key of ['age','gender','industry','eight']){const arr=D.tags[key];document.getElementById(key+'Opts').innerHTML=arr.map((v,i)=>`<label class="opt"><input type="checkbox" data-set="${key}" value="${v}" ${state[key].has(v)?'checked':''}><span>${v}</span></label>`).join('');}
+ document.getElementById('brandSearch').value='';
+}
+function updateCounts(){
+ for(const [key,id] of [['brands','brandCnt'],['age','ageCnt'],['gender','genderCnt'],['industry','industryCnt'],['eight','eightCnt']]){const el=document.getElementById(id);if(!el)continue;if(key==='brands'){el.textContent=state.brands.size===allBrandSlugs.length?'全部':state.brands.size;el.classList.toggle('on',state.brands.size!==allBrandSlugs.length);}else{el.textContent=state[key].size?state[key].size:'不限';el.classList.toggle('on',state[key].size>0);}}
+}
+function agePop(b){return b?popcount(b):0;}
+function labels(mask,arr){return arr.filter((_,i)=>mask&(1<<i)).join('、')||'—';}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let detailPage=1,detailPageSize=10,detailSearch='',brandPage=1,brandPageSize=20,lastFilterKey='',lastDetailRows=[];
+function render(){
+ const brandMask=state.brands, ageMask=maskOf(state.age,AGE_MASK),gMask=maskOf(state.gender,G_MASK),iMask=maskOf(state.industry,I_MASK),eMask=maskOf(state.eight,E_MASK);
+ const dates=dateList(),dateSet=new Set(dates);
+ const filterKey=JSON.stringify([state.period,state.start,state.end,[...state.brands].sort(),[...state.age].sort(),[...state.gender].sort(),[...state.industry].sort(),[...state.eight].sort(),detailSearch,detailPageSize]);
+ if(filterKey!==lastFilterKey){lastFilterKey=filterKey;detailPage=1;brandPage=1;}
+ const agg=D.brands.map(b=>({brand:b,s:0,g:0,e:0,n:0,ageS:new Array(5).fill(0),ageG:new Array(5).fill(0),ageN:0}));
+ const filtered=[];
+ for(const r of D.records){
+  const bi=r[1];if(!brandMask.has(D.brands[bi].slug))continue;if(!dateSet.has(r[0]))continue;
+  if(ageMask&&!(r[6]&ageMask))continue;if(gMask&&!(r[7]&gMask))continue;if(eMask&&!(r[8]&eMask))continue;if(iMask&&!(r[9]&iMask))continue;
+  filtered.push(r);
+  const a=agg[bi];a.s+=r[4];a.g+=r[5];a.e+=r[3];a.n++;
+  let bits=r[6]&(ageMask||31);let cnt=popcount(bits);if(cnt){a.ageN++;for(let i=0;i<5;i++)if(bits&(1<<i)){a.ageS[i]+=r[4]/cnt;a.ageG[i]+=r[5]/cnt;}}
+ }
+ const crowdActive=!!(state.age.size||state.gender.size||state.industry.size||state.eight.size);
+ const fullMap=crowdActive?null:fullByDate(dates);
+ const profileMap=profileByDate(dates);
+ const rows=[];
+ D.brands.forEach((b,i)=>{
+  if(!brandMask.has(b.slug))return;
+  const a=agg[i];const isPramy=b.status==='actual';let use;
+  if(crowdActive){
+   if(isPramy){if(!a.n)return;use={s:a.s,g:a.g,e:a.e,n:a.n};}
+   else if(!b.full_only&&a.n){use={s:a.s,g:a.g,e:a.e,n:a.n};}
+   else return;
+  }else if(isPramy){if(!a.n)return;use={s:a.s,g:a.g,e:a.e,n:a.n};}
+  else{const f=fullMap&&fullMap.get(String(b.brand_id));if(!f||!f.n)return;use={s:f.s,g:f.g,e:f.e,n:f.n};}
+  const pf=profileMap.get(String(b.brand_id));
+  const ageTotal=pf?pf.age.reduce((x,y)=>x+y,0):0;
+  const age=ageTotal?pf.age.map(v=>v/ageTotal):null;
+  const rates=pf&&pf.exp?{ctr:pf.ctr/pf.exp,cvr:pf.cvr/pf.exp,pvr:pf.pvr/pf.exp,play3:pf.play3/pf.exp,playOver:pf.playOver/pf.exp}:null;
+  rows.push({brand:b,s:use.s,g:use.g,e:use.e,n:use.n,age,ageTop:pf?topPairs(pf.age,BANDS):null,eightTop:pf?topPairs(pf.eight,D.tags.eight):null,industryTop:pf?topPairs(pf.industry,D.tags.industry):null,rates});
+ });
+ rows.sort((x,y)=>y.s-x.s);
+ const p=rows.find(a=>a.brand.status==='actual')||null;
+ const comp=rows.filter(a=>a.brand.status!=='actual');
+ const totSpend=rows.reduce((s,a)=>s+a.s,0),totGmv=rows.reduce((s,a)=>s+a.g,0),totN=rows.reduce((s,a)=>s+a.n,0);
+ document.getElementById('topBadges').innerHTML=`<span class="pill">数据截至 ${D.latest}</span>`;
+ document.getElementById('periodLabel').textContent=`${dates.length?dates[0]+' 至 '+dates[dates.length-1]:'无数据'} · ${dates.length}天`;
+ document.getElementById('kpis').innerHTML=`<div class="kpi"><div class="label">当前筛选消耗</div><div class="value">${fmtWan(totSpend)}</div></div><div class="kpi"><div class="label">当前筛选含券成交</div><div class="value">${fmtWan(totGmv)}</div></div><div class="kpi"><div class="label">当前筛选ROI</div><div class="value">${totSpend?fmtRoi(totGmv/totSpend):'—'}</div><div class="meta">含券成交 / 消耗</div></div>`;
+ const topLine=x=>x?x.map(y=>`<b>${esc(y.a)}</b> ${y.pct.toFixed(1)}%`).join('<br>'):'<span class="hint">—</span>';
+ const ageCell=a=>a.ageTop?`<div class="profile-top2">${topLine(a.ageTop)}</div>`:'<span class="hint">—</span>';
+ const brandPages=Math.max(1,Math.ceil(rows.length/brandPageSize));if(brandPage>brandPages)brandPage=brandPages;
+ const brandStart=(brandPage-1)*brandPageSize;const brandRows=rows.slice(brandStart,brandStart+brandPageSize);
+ document.getElementById('tbody').innerHTML=brandRows.map(a=>`<tr><td><span class="brand">${esc(a.brand.name)}</span><span class="subbrand">${esc(a.brand.brand_id)}</span></td><td class="num">${fmtWan(a.s)}</td><td class="num">${fmtWan(a.g)}</td><td class="num">${a.s?fmtRoi(a.g/a.s):'—'}</td><td class="num">${fmtExp(a.e)}</td><td class="num">${a.rates?fmtPct(a.rates.ctr):'—'}</td><td class="num">${a.rates?fmtPct(a.rates.cvr):'—'}</td><td class="num">${a.rates?fmtPct(a.rates.pvr):'—'}</td><td class="num">${a.rates?fmtPct(a.rates.play3):'—'}</td><td class="num">${a.rates?fmtPct(a.rates.playOver):'—'}</td><td>${ageCell(a)}</td><td class="profile-top2">${topLine(a.eightTop)}</td><td class="profile-top2">${topLine(a.industryTop)}</td></tr>`).join('')||`<tr><td colspan="13" class="empty">没有符合筛选条件的品牌或素材</td></tr>`;
+ document.getElementById('brandPageInfo').textContent=`第 ${brandPage} / ${brandPages} 页`;
+ document.getElementById('brandPrev').disabled=brandPage<=1;document.getElementById('brandNext').disabled=brandPage>=brandPages;
+ const detailRows=filtered.filter(r=>{if(!detailSearch)return true;const m=D.materials[r[2]]||['',''];return String(r[2]).toLowerCase().includes(detailSearch.toLowerCase())||String(m[0]||'').toLowerCase().includes(detailSearch.toLowerCase());}).sort((a,b)=>b[4]-a[4]);
+ const total=detailRows.length;lastDetailRows=detailRows;const pages=Math.max(1,Math.ceil(total/detailPageSize));if(detailPage>pages)detailPage=pages;
+ const start=(detailPage-1)*detailPageSize;const pageRows=detailRows.slice(start,start+detailPageSize);
+ document.getElementById('detailBody').innerHTML=pageRows.map(r=>{
+  const m=D.materials[r[2]]||['',''];const b=D.brands[r[1]];const uri=m[1]||'';const link=uri?`https://yuntu.oceanengine.com/yuntu_brand/ecom/content/shared/video_previewer?aadvid=1703060929582087&code=${encodeURIComponent(uri)}`:'#';
+  return `<tr><td>${r[0]}</td><td>${esc(b.name)}</td><td class="id">${esc(r[2])}</td><td class="title"><a class="title-link" href="${link}" target="_blank" rel="noopener">${esc(m[0]||'（无标题）')}</a></td><td class="num">${fmtWan(r[4])}</td><td class="num">${fmtWan(r[5])}</td><td class="num">${r[4]?fmtRoi(r[5]/r[4]):'—'}</td><td class="num">${fmtExp(r[3])}</td><td class="tags">${labels(r[6],D.tags.age)}</td><td>${labels(r[7],D.tags.gender)}</td><td class="tags">${labels(r[9],D.tags.industry)}</td><td class="tags">${labels(r[8],D.tags.eight)}</td></tr>`;
+ }).join('')||`<tr><td colspan="12" class="empty">没有符合条件的素材</td></tr>`;
+ document.getElementById('detailInfo').textContent='9核心品牌素材';
+ document.getElementById('detailTotal').textContent=`第 ${detailPage} / ${pages} 页`;
+ document.getElementById('pageInfo').textContent=`第 ${detailPage} / ${pages} 页 · 共 ${fmtNum(total)} 条`;
+ document.getElementById('prevPage').disabled=detailPage<=1;document.getElementById('nextPage').disabled=detailPage>=pages;
+ const exportBtn=document.getElementById('exportDetail');if(exportBtn)exportBtn.disabled=!total;
+ updateCounts();
+}
+function csvCell(v){const s=String(v==null?'':v);return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function exportDetailCsv(){
+ if(!lastDetailRows.length)return;
+ const headers=['日期','品牌','品牌ID','素材ID','视频标题','视频链接','投放消耗','含券成交','含券ROI','曝光量','年龄','性别','行业特色人群','八大人群'];
+ const lines=[headers.map(csvCell).join(',')];
+ for(const r of lastDetailRows){
+  const m=D.materials[r[2]]||['',''];const b=D.brands[r[1]];const uri=m[1]||'';
+  const link=uri?`https://yuntu.oceanengine.com/yuntu_brand/ecom/content/shared/video_previewer?aadvid=1703060929582087&code=${encodeURIComponent(uri)}`:'';
+  lines.push([r[0],b.name,b.brand_id,r[2],m[0]||'（无标题）',link,Number(r[4]).toFixed(2),Number(r[5]).toFixed(2),r[4]?(r[5]/r[4]).toFixed(2):'',Number(r[3]).toFixed(0),labels(r[6],D.tags.age),labels(r[7],D.tags.gender),labels(r[9],D.tags.industry),labels(r[8],D.tags.eight)].map(csvCell).join(','));
+ }
+ const ds=dateList();const now=new Date();const pad=n=>String(n).padStart(2,'0');
+ const stamp=`${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+ const fileName=`素材明细_${ds[0]||''}_${ds[ds.length-1]||''}_${stamp}.csv`;
+ const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+// controls
+document.getElementById('periodSel').addEventListener('change',e=>{state.period=e.target.value;document.getElementById('customBox').classList.toggle('show',state.period==='custom');render();});
+document.getElementById('startDate').addEventListener('change',e=>{state.start=e.target.value;render();});document.getElementById('endDate').addEventListener('change',e=>{state.end=e.target.value;render();});
+document.getElementById('startDate').min=D.dates[0];document.getElementById('startDate').max=D.latest;document.getElementById('endDate').min=D.dates[0];document.getElementById('endDate').max=D.latest;document.getElementById('startDate').value=D.dates[0];document.getElementById('endDate').value=D.latest;
+document.querySelectorAll('.filter-btn').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();const key=btn.dataset.filter;const panel=document.getElementById(key+'Panel');document.querySelectorAll('.panel').forEach(p=>p!==panel&&p.classList.remove('show'));panel.classList.toggle('show');btn.classList.toggle('active',panel.classList.contains('show'));}));
+document.addEventListener('click',()=>{document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));});
+document.querySelectorAll('.panel').forEach(p=>p.addEventListener('click',e=>e.stopPropagation()));
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset.set){const set=state[el.dataset.set];if(el.checked)set.add(el.value);else set.delete(el.value);render();}});
+document.querySelectorAll('[data-all]').forEach(b=>b.addEventListener('click',e=>{const k=b.dataset.all;state[k]=new Set(k==='brands'?allBrandSlugs:D.tags[k]);renderOptions();render();}));
+document.querySelectorAll('[data-none]').forEach(b=>b.addEventListener('click',e=>{state[b.dataset.none].clear();renderOptions();render();}));
+document.getElementById('brandSearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#brandOpts .opt').forEach(o=>o.style.display=o.innerText.toLowerCase().includes(q)?'flex':'none');});
+document.getElementById('clearCrowd').addEventListener('click',()=>{for(const k of ['age','gender','industry','eight'])state[k].clear();renderOptions();render();});
+document.getElementById('pageSize').addEventListener('change',e=>{detailPageSize=Number(e.target.value);render();});
+document.getElementById('detailSearch').addEventListener('input',e=>{detailSearch=e.target.value.trim();render();});
+document.getElementById('prevPage').addEventListener('click',()=>{if(detailPage>1){detailPage--;render();}});
+document.getElementById('nextPage').addEventListener('click',()=>{detailPage++;render();});
+document.getElementById('exportDetail').addEventListener('click',exportDetailCsv);
+document.getElementById('brandPageSize').addEventListener('change',e=>{brandPageSize=Number(e.target.value);brandPage=1;render();});
+document.getElementById('brandPrev').addEventListener('click',()=>{if(brandPage>1){brandPage--;render();}});
+document.getElementById('brandNext').addEventListener('click',()=>{brandPage++;render();});
+renderOptions();render();
+</script>
+<script src="industry_estimates_ui.js"></script>
+</body></html>

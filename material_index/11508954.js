@@ -1,0 +1,1 @@
+window.INDUSTRY_MATERIALS={"brand_id":"11508954","materials":{},"rows":[]};
