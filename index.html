@@ -70,6 +70,7 @@ select,input[type=date]{height:34px;border:1px solid #cfd9e6;border-radius:7px;p
 .ins-dim-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px}
 .ins-dim-btn,.ins-sub-btn{border:1px solid #d7e1ee;background:#fff;color:#42536a;border-radius:8px;padding:7px 12px;font-size:12px;cursor:pointer}
 .ins-dim-btn.active,.ins-sub-btn.active{background:#162a47;border-color:#162a47;color:#fff}
+.initial-loading{background:#fff;border:1px solid #dfe7f1;border-radius:10px;padding:14px 16px;margin-bottom:14px;color:#52657c;font-size:13px}
 .ins-subtabs{display:flex;flex-wrap:wrap;gap:7px;padding:10px 16px 0}
 .ins-subtabs[hidden]{display:none}
 .ins-brand-row[hidden]{display:none}
@@ -98,13 +99,18 @@ select,input[type=date]{height:34px;border:1px solid #cfd9e6;border-radius:7px;p
 .ins-table th:nth-child(n+2),.ins-table td:nth-child(n+2){text-align:right}
 .insight-two .table-wrap{overflow-x:auto}
 @media(max-width:950px){.insight-grid,.insight-two{grid-template-columns:1fr}}
-@media(max-width:950px){.view-nav{padding:0 14px}.est-banner{padding:14px;align-items:flex-start}.est-banner-side{border-left:0;padding-left:0;max-width:none}.est-banner h2{font-size:18px}.est-search{width:100%}.est-detail-kpis{grid-template-columns:repeat(2,1fr)}.est-month-bars{height:130px}.est-pager-hint{display:none}} </style></head><body>
+@media(max-width:950px){.view-nav{padding:0 14px}.est-banner{padding:14px;align-items:flex-start}.est-banner-side{border-left:0;padding-left:0;max-width:none}.est-banner h2{font-size:18px}.est-search{width:100%}.est-detail-kpis{grid-template-columns:repeat(2,1fr)}.est-month-bars{height:130px}.est-pager-hint{display:none}} </style><link rel="preload" as="script" href="data_meta.js">
+<link rel="preload" as="script" href="core_daily.js">
+<link rel="preload" as="script" href="industry_estimates.js">
+<link rel="preload" as="script" href="industry_profiles.js">
+</head><body>
 <header><div class="top"><div><h1 id="pageTitle">全品牌投放数据看板</h1><div class="sub" id="pageSub">全量品牌 · 逐日消耗与成交 · 时间周期 / 品牌 / 人群标签筛选 · 每日 14:00 更新</div></div><div class="badges" id="topBadges"></div></div></header>
 <nav class="view-nav" id="viewNav" aria-label="看板视图">
  <button type="button" class="view-tab active" data-view="t3">投放数据（全量）</button>
  <button type="button" class="view-tab" data-view="estimate">行业洞察</button>
 </nav>
 <main>
+<div id="initialLoading" class="initial-loading">正在加载品牌与投放数据…</div>
 <div id="t3View" class="view-pane">
 <div class="filters">
  <label class="hint">时间周期</label><select id="periodSel"><option value="latest">最新日</option><option value="7d">近7日</option><option value="15d">近15日</option><option value="30d">近30日</option><option value="custom">自定义时间</option></select>
@@ -188,11 +194,12 @@ select,input[type=date]{height:34px;border:1px solid #cfd9e6;border-radius:7px;p
  <div class="foot">分品和内容类型为基于素材标题关键词的探索归类，不是官方三级类目/内容标签；未明确到三级类目的归入父类或“其他”。金额为 PRAMY 单品牌模型估算，按素材曝光占比分摊到维度。研究估算，不构成财务结算依据。</div>
 </div>
 </main>
-<script src="data.js"></script>
+<script src="data_meta.js"></script>
+<script src="core_daily.js"></script>
 <script src="industry_estimates.js"></script>
 <script src="industry_profiles.js"></script>
 <script>
-const D=window.DASH_DATA,BANDS=D.tags.age,COLORS=['#6b8df1','#45a9d6','#58b58a','#e0a33a','#b47bc7'];
+const D=window.DASH_DATA,CORE_DAILY=window.CORE_DAILY||[],BANDS=D.tags.age,COLORS=['#6b8df1','#45a9d6','#58b58a','#e0a33a','#b47bc7'];
 const IND=window.INDUSTRY_ESTIMATES||null;
 const CORE_IDS=new Set(D.brands.map(b=>String(b.brand_id)));
 if(IND){for(const [id,name] of IND.brands){const sid=String(id);if(CORE_IDS.has(sid))continue;D.brands.push({slug:'ind:'+sid,brand_id:sid,name,status:'estimate',status_label:'模型估算',full_only:true});}}
@@ -223,6 +230,16 @@ function topPairs(sums,labels){
  const total=sums?sums.reduce((x,y)=>x+y,0):0;if(!total)return null;
  return labels.map((a,i)=>({a,v:sums[i]})).sort((x,y)=>y.v-x.v).slice(0,2).map(x=>({a:x.a,pct:x.v/total*100}));
 }
+let recordsLoaded=Array.isArray(D.records)&&D.records.length>0;
+let recordsLoading=false;
+function loadFullRecords(){
+ if(recordsLoaded||recordsLoading)return;
+ recordsLoading=true;
+ const s=document.createElement('script');s.src='data_records.js';
+ s.onload=()=>{recordsLoading=false;recordsLoaded=true;if(window.DASH_DATA){D.records=window.DASH_DATA.records||D.records;D.materials=window.DASH_DATA.materials||D.materials;}render();};
+ s.onerror=()=>{recordsLoading=false;};
+ document.head.appendChild(s);
+}
 const AGE_MASK={},G_MASK={},I_MASK={},E_MASK={};BANDS.forEach((x,i)=>AGE_MASK[x]=i);D.tags.gender.forEach((x,i)=>G_MASK[x]=i);D.tags.industry.forEach((x,i)=>I_MASK[x]=i);D.tags.eight.forEach((x,i)=>E_MASK[x]=i);
 const brandBySlug=Object.fromEntries(D.brands.map(b=>[b.slug,b]));const allBrandSlugs=D.brands.map(b=>b.slug);
 const state={period:'latest',start:D.dates[0],end:D.latest,brands:new Set(allBrandSlugs),age:new Set(),gender:new Set(),industry:new Set(),eight:new Set()};
@@ -247,16 +264,30 @@ function render(){
  const dates=dateList(),dateSet=new Set(dates);
  const filterKey=JSON.stringify([state.period,state.start,state.end,[...state.brands].sort(),[...state.age].sort(),[...state.gender].sort(),[...state.industry].sort(),[...state.eight].sort(),detailSearch,detailPageSize]);
  if(filterKey!==lastFilterKey){lastFilterKey=filterKey;detailPage=1;brandPage=1;}
+ const crowdActive=!!(state.age.size||state.gender.size||state.industry.size||state.eight.size);
+ if(crowdActive&&!recordsLoaded){
+  loadFullRecords();
+  document.getElementById('periodLabel').textContent=`${dates.length?dates[0]+' 至 '+dates[dates.length-1]:'无数据'} · ${dates.length}天`;
+  document.getElementById('kpis').innerHTML='';
+  document.getElementById('tbody').innerHTML='<tr><td colspan="13" class="empty">正在加载素材明细，用于人群筛选…</td></tr>';
+  return;
+ }
  const agg=D.brands.map(b=>({brand:b,s:0,g:0,e:0,n:0,ageS:new Array(5).fill(0),ageG:new Array(5).fill(0),ageN:0}));
  const filtered=[];
- for(const r of D.records){
-  const bi=r[1];if(!brandMask.has(D.brands[bi].slug))continue;if(!dateSet.has(r[0]))continue;
-  if(ageMask&&!(r[6]&ageMask))continue;if(gMask&&!(r[7]&gMask))continue;if(eMask&&!(r[8]&eMask))continue;if(iMask&&!(r[9]&iMask))continue;
-  filtered.push(r);
-  const a=agg[bi];a.s+=r[4];a.g+=r[5];a.e+=r[3];a.n++;
-  let bits=r[6]&(ageMask||31);let cnt=popcount(bits);if(cnt){a.ageN++;for(let i=0;i<5;i++)if(bits&(1<<i)){a.ageS[i]+=r[4]/cnt;a.ageG[i]+=r[5]/cnt;}}
+ if(recordsLoaded){
+  for(const r of D.records){
+   const bi=r[1];if(!brandMask.has(D.brands[bi].slug))continue;if(!dateSet.has(r[0]))continue;
+   if(ageMask&&!(r[6]&ageMask))continue;if(gMask&&!(r[7]&gMask))continue;if(eMask&&!(r[8]&eMask))continue;if(iMask&&!(r[9]&iMask))continue;
+   filtered.push(r);
+   const a=agg[bi];a.s+=r[4];a.g+=r[5];a.e+=r[3];a.n++;
+   let bits=r[6]&(ageMask||31);let cnt=popcount(bits);if(cnt){a.ageN++;for(let i=0;i<5;i++)if(bits&(1<<i)){a.ageS[i]+=r[4]/cnt;a.ageG[i]+=r[5]/cnt;}}
+  }
+ }else{
+  for(const r of CORE_DAILY){
+   const bi=r[0];if(!brandMask.has(D.brands[bi].slug))continue;if(!dateSet.has(r[1]))continue;
+   const a=agg[bi];a.e+=r[2];a.s+=r[3];a.g+=r[4];a.n++;
+  }
  }
- const crowdActive=!!(state.age.size||state.gender.size||state.industry.size||state.eight.size);
  const fullMap=crowdActive?null:fullByDate(dates);
  const profileMap=profileByDate(dates);
  const rows=[];
@@ -289,6 +320,18 @@ function render(){
  document.getElementById('tbody').innerHTML=brandRows.map(a=>`<tr><td><span class="brand">${esc(a.brand.name)}</span><span class="subbrand">${esc(a.brand.brand_id)}</span></td><td class="num">${fmtWan(a.s)}</td><td class="num">${fmtWan(a.g)}</td><td class="num">${a.s?fmtRoi(a.g/a.s):'—'}</td><td class="num">${fmtExp(a.e)}</td><td class="num">${a.rates?fmtPct(a.rates.ctr):'—'}</td><td class="num">${a.rates?fmtPct(a.rates.cvr):'—'}</td><td class="num">${a.rates?fmtPct(a.rates.pvr):'—'}</td><td class="num">${a.rates?fmtPct(a.rates.play3):'—'}</td><td class="num">${a.rates?fmtPct(a.rates.playOver):'—'}</td><td>${ageCell(a)}</td><td class="profile-top2">${topLine(a.eightTop)}</td><td class="profile-top2">${topLine(a.industryTop)}</td></tr>`).join('')||`<tr><td colspan="13" class="empty">没有符合筛选条件的品牌或素材</td></tr>`;
  document.getElementById('brandPageInfo').textContent=`第 ${brandPage} / ${brandPages} 页`;
  document.getElementById('brandPrev').disabled=brandPage<=1;document.getElementById('brandNext').disabled=brandPage>=brandPages;
+ const initialLoading=document.getElementById('initialLoading');if(initialLoading)initialLoading.style.display='none';
+ if(!recordsLoaded){setTimeout(loadFullRecords,120);}
+ if(!recordsLoaded){
+  lastDetailRows=[];
+  document.getElementById('detailBody').innerHTML='<tr><td colspan="12" class="empty">素材明细加载中…</td></tr>';
+  document.getElementById('detailInfo').textContent='素材明细加载中';
+  document.getElementById('detailTotal').textContent='加载中';
+  document.getElementById('pageInfo').textContent='';
+  document.getElementById('prevPage').disabled=true;document.getElementById('nextPage').disabled=true;
+  const exportBtn=document.getElementById('exportDetail');if(exportBtn)exportBtn.disabled=true;
+  updateCounts();return;
+ }
  const detailRows=filtered.filter(r=>{if(!detailSearch)return true;const m=D.materials[r[2]]||['',''];return String(r[2]).toLowerCase().includes(detailSearch.toLowerCase())||String(m[0]||'').toLowerCase().includes(detailSearch.toLowerCase());}).sort((a,b)=>b[4]-a[4]);
  const total=detailRows.length;lastDetailRows=detailRows;const pages=Math.max(1,Math.ceil(total/detailPageSize));if(detailPage>pages)detailPage=pages;
  const start=(detailPage-1)*detailPageSize;const pageRows=detailRows.slice(start,start+detailPageSize);
