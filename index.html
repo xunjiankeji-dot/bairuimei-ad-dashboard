@@ -351,7 +351,7 @@ function render(){
   const m=D.materials[r[2]]||['',''];const b=D.brands[r[1]];const uri=m[1]||'';const link=uri?`https://yuntu.oceanengine.com/yuntu_brand/ecom/content/shared/video_previewer?aadvid=1703060929582087&code=${encodeURIComponent(uri)}`:'#';
   return `<tr><td>${r[0]}</td><td>${esc(b.name)}</td><td class="id">${esc(r[2])}</td><td class="title"><a class="title-link" href="${link}" target="_blank" rel="noopener">${esc(m[0]||'（无标题）')}</a></td><td class="num">${fmtWan(r[4])}</td><td class="num">${fmtWan(r[5])}</td><td class="num">${r[4]?fmtRoi(r[5]/r[4]):'—'}</td><td class="num">${fmtExp(r[3])}</td><td class="tags">${labels(r[6],D.tags.age)}</td><td>${labels(r[7],D.tags.gender)}</td><td class="tags">${labels(r[9],D.tags.industry)}</td><td class="tags">${labels(r[8],D.tags.eight)}</td></tr>`;
  }).join('')||`<tr><td colspan="12" class="empty">没有符合条件的素材</td></tr>`;
- document.getElementById('detailInfo').textContent='9核心品牌素材';
+ document.getElementById('detailInfo').textContent='柏瑞美素材';
  document.getElementById('detailTotal').textContent=`第 ${detailPage} / ${pages} 页`;
  document.getElementById('pageInfo').textContent=`第 ${detailPage} / ${pages} 页 · 共 ${fmtNum(total)} 条`;
  document.getElementById('prevPage').disabled=detailPage<=1;document.getElementById('nextPage').disabled=detailPage>=pages;
