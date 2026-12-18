@@ -240,6 +240,18 @@ function loadFullRecords(){
  s.onerror=()=>{recordsLoading=false;};
  document.head.appendChild(s);
 }
+let detailObserver=null;
+function watchDetailSection(){
+ if(recordsLoaded||recordsLoading)return;
+ if(!('IntersectionObserver' in window)){setTimeout(loadFullRecords,500);return;}
+ if(detailObserver)return;
+ const target=document.querySelector('.detail-table')?.closest('.section');
+ if(!target){setTimeout(loadFullRecords,500);return;}
+ detailObserver=new IntersectionObserver(entries=>{
+  if(entries.some(e=>e.isIntersecting)){detailObserver.disconnect();loadFullRecords();}
+ },{rootMargin:'300px'});
+ detailObserver.observe(target);
+}
 const AGE_MASK={},G_MASK={},I_MASK={},E_MASK={};BANDS.forEach((x,i)=>AGE_MASK[x]=i);D.tags.gender.forEach((x,i)=>G_MASK[x]=i);D.tags.industry.forEach((x,i)=>I_MASK[x]=i);D.tags.eight.forEach((x,i)=>E_MASK[x]=i);
 const brandBySlug=Object.fromEntries(D.brands.map(b=>[b.slug,b]));const allBrandSlugs=D.brands.map(b=>b.slug);
 const state={period:'latest',start:D.dates[0],end:D.latest,brands:new Set(allBrandSlugs),age:new Set(),gender:new Set(),industry:new Set(),eight:new Set()};
@@ -321,7 +333,7 @@ function render(){
  document.getElementById('brandPageInfo').textContent=`第 ${brandPage} / ${brandPages} 页`;
  document.getElementById('brandPrev').disabled=brandPage<=1;document.getElementById('brandNext').disabled=brandPage>=brandPages;
  const initialLoading=document.getElementById('initialLoading');if(initialLoading)initialLoading.style.display='none';
- if(!recordsLoaded){setTimeout(loadFullRecords,120);}
+ if(!recordsLoaded){watchDetailSection();}
  if(!recordsLoaded){
   lastDetailRows=[];
   document.getElementById('detailBody').innerHTML='<tr><td colspan="12" class="empty">素材明细加载中…</td></tr>';
@@ -379,6 +391,7 @@ document.getElementById('detailSearch').addEventListener('input',e=>{detailSearc
 document.getElementById('prevPage').addEventListener('click',()=>{if(detailPage>1){detailPage--;render();}});
 document.getElementById('nextPage').addEventListener('click',()=>{detailPage++;render();});
 document.getElementById('exportDetail').addEventListener('click',exportDetailCsv);
+document.getElementById('detailSearch').addEventListener('focus',loadFullRecords);
 document.getElementById('brandPageSize').addEventListener('change',e=>{brandPageSize=Number(e.target.value);brandPage=1;render();});
 document.getElementById('brandPrev').addEventListener('click',()=>{if(brandPage>1){brandPage--;render();}});
 document.getElementById('brandNext').addEventListener('click',()=>{brandPage++;render();});
