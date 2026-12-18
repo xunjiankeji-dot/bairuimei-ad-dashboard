@@ -101,7 +101,7 @@ select,input[type=date]{height:34px;border:1px solid #cfd9e6;border-radius:7px;p
 @media(max-width:950px){.insight-grid,.insight-two{grid-template-columns:1fr}}
 @media(max-width:950px){.view-nav{padding:0 14px}.est-banner{padding:14px;align-items:flex-start}.est-banner-side{border-left:0;padding-left:0;max-width:none}.est-banner h2{font-size:18px}.est-search{width:100%}.est-detail-kpis{grid-template-columns:repeat(2,1fr)}.est-month-bars{height:130px}.est-pager-hint{display:none}} </style><link rel="preload" as="script" href="data_meta.js">
 <link rel="preload" as="script" href="core_daily.js">
-<link rel="preload" as="script" href="industry_estimates.js">
+<link rel="preload" as="script" href="industry_estimates_t3.js">
 <link rel="preload" as="script" href="industry_profiles.js">
 </head><body>
 <header><div class="top"><div><h1 id="pageTitle">全品牌投放数据看板</h1><div class="sub" id="pageSub">全量品牌 · 逐日消耗与成交 · 时间周期 / 品牌 / 人群标签筛选 · 每日 14:00 更新</div></div><div class="badges" id="topBadges"></div></div></header>
@@ -196,11 +196,11 @@ select,input[type=date]{height:34px;border:1px solid #cfd9e6;border-radius:7px;p
 </main>
 <script src="data_meta.js"></script>
 <script src="core_daily.js"></script>
-<script src="industry_estimates.js"></script>
+<script src="industry_estimates_t3.js"></script>
 <script src="industry_profiles.js"></script>
 <script>
 const D=window.DASH_DATA,CORE_DAILY=window.CORE_DAILY||[],BANDS=D.tags.age,COLORS=['#6b8df1','#45a9d6','#58b58a','#e0a33a','#b47bc7'];
-const IND=window.INDUSTRY_ESTIMATES||null;
+const IND=window.INDUSTRY_ESTIMATES_T3||window.INDUSTRY_ESTIMATES||null;
 const CORE_IDS=new Set(D.brands.map(b=>String(b.brand_id)));
 if(IND){for(const [id,name] of IND.brands){const sid=String(id);if(CORE_IDS.has(sid))continue;D.brands.push({slug:'ind:'+sid,brand_id:sid,name,status:'estimate',status_label:'模型估算',full_only:true});}}
 const IND_DATE_INDEX=new Map((IND?IND.dates:[]).map((d,i)=>[d,i]));
